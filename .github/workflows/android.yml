@@ -47,35 +47,33 @@ jobs:
       - name: Prepare APK artifacts
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk dist/manara-v0.1.1-debug.apk
-          cp app/build/outputs/apk/release/app-release.apk dist/manara-v0.1.1-release.apk
+          cp app/build/outputs/apk/debug/app-debug.apk dist/manara-v0.1.2-debug.apk
+          cp app/build/outputs/apk/release/app-release.apk dist/manara-v0.1.2-release.apk
           ls -lh dist
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: manara-debug-apk
-          path: dist/manara-v0.1.1-debug.apk
+          path: dist/manara-v0.1.2-debug.apk
 
       - name: Upload release APK
         uses: actions/upload-artifact@v4
         with:
           name: manara-release-apk
-          path: dist/manara-v0.1.1-release.apk
+          path: dist/manara-v0.1.2-release.apk
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.1
-          name: منارة v0.1.1
+          tag_name: v0.1.2
+          name: منارة v0.1.2
           body: |
-            منارة v0.1.1 — صوت أذان حقيقي بدل نغمة المنبه، وتصميم أنضف للواجهة.
+            منارة v0.1.2 — تحديث تلقائي من داخل التطبيق: لما تنزل نسخة جديدة التطبيق نفسه يقولك ويحمّلها ويثبّتها.
 
-            اللي فيها: شاشة بداية (مدينة أو موقعك، طريقة الحساب، المذهب)، مواقيت الصلوات الخمس مع عدّاد للصلاة القادمة، زر «صليت» محفوظ لكل يوم، التاريخ الهجري، إشعارات أذان بمنبهات دقيقة مع شاشة كاملة وتذكير قبل الصلاة، بوصلة قبلة، وإعدادات كاملة.
-
-            - manara-v0.1.1-release.apk: النسخة الموصى بيها للتجربة (موقّعة بمفتاح التطوير التلقائي).
-            - manara-v0.1.1-debug.apk: نسخة التطوير.
+            - manara-v0.1.2-release.apk: النسخة الموصى بيها للتجربة (موقّعة بمفتاح التطوير التلقائي).
+            - manara-v0.1.2-debug.apk: نسخة التطوير.
           files: |
-            dist/manara-v0.1.1-debug.apk
-            dist/manara-v0.1.1-release.apk
+            dist/manara-v0.1.2-debug.apk
+            dist/manara-v0.1.2-release.apk
           fail_on_unmatched_files: true
