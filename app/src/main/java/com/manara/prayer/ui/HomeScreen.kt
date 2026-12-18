@@ -1,5 +1,6 @@
 package com.manara.prayer.ui
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,6 +22,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -38,7 +41,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -104,14 +110,13 @@ fun HomeScreen(
         }
     }
     val nextKeyFinal = nextKey
+    var doneCount = 0
+    for (key in PrayerCalc.PRAYERS) {
+        if (prefs.isDone(today, key.prefKey)) doneCount += 1
+    }
 
     Scaffold(
-        topBar = {
-            ManaraTopBar(
-                title = stringResource(R.string.app_name),
-                subtitle = hijri
-            )
-        },
+        containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             ManaraBottomBar(
                 current = "home",
@@ -126,10 +131,36 @@ fun HomeScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 8.dp)
+                .padding(horizontal = 20.dp)
         ) {
-            CityChip(cityName)
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(14.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = stringResource(R.string.app_name),
+                            fontSize = 28.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Box(
+                            modifier = Modifier
+                                .size(7.dp)
+                                .clip(CircleShape)
+                                .background(ManaraGold)
+                        )
+                    }
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = hijri,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                CityChip(cityName)
+            }
+            Spacer(Modifier.height(18.dp))
             if (t == null || nextKeyFinal == null) {
                 Text(
                     text = stringResource(R.string.times_failed),
@@ -137,8 +168,23 @@ fun HomeScreen(
                 )
             } else {
                 NextPrayerCard(nextKeyFinal, nextAt, prevAt, now, hour24, arabicDigits)
-                Spacer(Modifier.height(16.dp))
-                SectionCard(title = stringResource(R.string.today_prayers)) {
+                Spacer(Modifier.height(22.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = stringResource(R.string.today_prayers),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        text = localizeDigits(doneCount.toString(), arabicDigits) + " / " +
+                            localizeDigits("5", arabicDigits),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                ManaraCard {
                     for ((index, key) in PrayerCalc.PRAYERS.withIndex()) {
                         val done = prefs.isDone(today, key.prefKey)
                         PrayerRow(
@@ -152,13 +198,19 @@ fun HomeScreen(
                         )
                         if (index < PrayerCalc.PRAYERS.size - 1) {
                             HorizontalDivider(
-                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
                             )
                         }
                     }
                 }
-                Spacer(Modifier.height(4.dp))
-                SectionCard(title = stringResource(R.string.other_times)) {
+                Spacer(Modifier.height(22.dp))
+                Text(
+                    text = stringResource(R.string.other_times),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(Modifier.height(8.dp))
+                ManaraCard {
                     InfoRow(
                         label = stringResource(R.string.sunrise_label),
                         value = formatTime(t.sunrise, hour24, arabicDigits)
@@ -172,8 +224,23 @@ fun HomeScreen(
                         value = formatTime(t.lastThird, hour24, arabicDigits)
                     )
                 }
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(20.dp))
             }
+        }
+    }
+}
+
+@Composable
+private fun ManaraCard(content: @Composable () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        )
+    ) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
+            content()
         }
     }
 }
@@ -220,12 +287,33 @@ private fun NextPrayerCard(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(28.dp))
+            .clip(RoundedCornerShape(30.dp))
             .background(Brush.verticalGradient(listOf(ManaraHeroTop, ManaraHeroBottom)))
-            .padding(horizontal = 22.dp, vertical = 24.dp)
     ) {
+        Canvas(modifier = Modifier.matchParentSize()) {
+            val stroke = 1.5.dp.toPx()
+            drawCircle(
+                color = Color.White.copy(alpha = 0.07f),
+                radius = size.width * 0.42f,
+                center = Offset(size.width * 0.92f, size.height * 0.08f),
+                style = Stroke(stroke)
+            )
+            drawCircle(
+                color = Color.White.copy(alpha = 0.05f),
+                radius = size.width * 0.62f,
+                center = Offset(size.width * 0.92f, size.height * 0.08f),
+                style = Stroke(stroke)
+            )
+            drawCircle(
+                color = ManaraGold.copy(alpha = 0.10f),
+                radius = size.width * 0.3f,
+                center = Offset(size.width * 0.05f, size.height * 0.95f)
+            )
+        }
         Column(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 22.dp, vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
@@ -233,10 +321,10 @@ private fun NextPrayerCard(
                 style = MaterialTheme.typography.labelLarge,
                 color = ManaraHeroOn.copy(alpha = 0.72f)
             )
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
             Text(
                 text = stringResource(key.nameRes),
-                fontSize = 40.sp,
+                fontSize = 44.sp,
                 fontWeight = FontWeight.Bold,
                 color = ManaraHeroOn
             )
@@ -245,22 +333,31 @@ private fun NextPrayerCard(
                 text = formatTime(at, hour24, arabicDigits),
                 style = MaterialTheme.typography.headlineSmall,
                 color = ManaraGold,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.Bold
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(14.dp))
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(50))
                     .background(ManaraHeroOn.copy(alpha = 0.12f))
-                    .padding(horizontal = 16.dp, vertical = 7.dp)
+                    .padding(horizontal = 18.dp, vertical = 8.dp)
             ) {
-                Text(
-                    text = stringResource(R.string.remaining, formatCountdown(remaining, arabicDigits)),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = ManaraHeroOn
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = formatCountdown(remaining, arabicDigits),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = ManaraHeroOn
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.remaining, "").trim(),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = ManaraHeroOn.copy(alpha = 0.8f)
+                    )
+                }
             }
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(18.dp))
             LinearProgressIndicator(
                 progress = { progress },
                 modifier = Modifier
@@ -286,16 +383,16 @@ private fun PrayerRow(
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .clickable(onClick = onToggle)
-            .padding(vertical = 10.dp),
+            .padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
-                .size(36.dp)
+                .size(40.dp)
                 .clip(CircleShape)
                 .background(
                     if (done) MaterialTheme.colorScheme.primary
-                    else MaterialTheme.colorScheme.surfaceVariant
+                    else MaterialTheme.colorScheme.surfaceContainerHighest
                 ),
             contentAlignment = Alignment.Center
         ) {
@@ -303,17 +400,18 @@ private fun PrayerRow(
                 imageVector = Icons.Filled.Check,
                 contentDescription = null,
                 tint = if (done) MaterialTheme.colorScheme.onPrimary
-                else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
-                modifier = Modifier.size(20.dp)
+                else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
+                modifier = Modifier.size(22.dp)
             )
         }
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(
                 text = stringResource(key.nameRes),
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.Bold
             )
+            Spacer(Modifier.height(2.dp))
             Text(
                 text = timeText,
                 style = MaterialTheme.typography.bodyMedium,
