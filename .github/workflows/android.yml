@@ -15,12 +15,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Add adhan sound
+      - name: Add adhan sound and Arabic font
         run: |
-          mkdir -p app/src/main/res/raw
+          mkdir -p app/src/main/res/raw app/src/main/res/font
           curl -fsSL -o app/src/main/res/raw/adhan.mp3 "https://www.islamcan.com/audio/adhan/azan1.mp3"
+          curl -fsSL -o app/src/main/res/font/tajawal_regular.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/tajawal/Tajawal-Regular.ttf"
+          curl -fsSL -o app/src/main/res/font/tajawal_medium.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/tajawal/Tajawal-Medium.ttf"
+          curl -fsSL -o app/src/main/res/font/tajawal_bold.ttf "https://raw.githubusercontent.com/google/fonts/main/ofl/tajawal/Tajawal-Bold.ttf"
           test -s app/src/main/res/raw/adhan.mp3
-          ls -l app/src/main/res/raw/adhan.mp3
+          ls -l app/src/main/res/raw app/src/main/res/font
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -47,33 +50,33 @@ jobs:
       - name: Prepare APK artifacts
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk dist/manara-v0.1.2-debug.apk
-          cp app/build/outputs/apk/release/app-release.apk dist/manara-v0.1.2-release.apk
+          cp app/build/outputs/apk/debug/app-debug.apk dist/manara-v0.2.0-debug.apk
+          cp app/build/outputs/apk/release/app-release.apk dist/manara-v0.2.0-release.apk
           ls -lh dist
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: manara-debug-apk
-          path: dist/manara-v0.1.2-debug.apk
+          path: dist/manara-v0.2.0-debug.apk
 
       - name: Upload release APK
         uses: actions/upload-artifact@v4
         with:
           name: manara-release-apk
-          path: dist/manara-v0.1.2-release.apk
+          path: dist/manara-v0.2.0-release.apk
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.2
-          name: منارة v0.1.2
+          tag_name: v0.2.0
+          name: منارة v0.2.0
           body: |
-            منارة v0.1.2 — تحديث تلقائي من داخل التطبيق: لما تنزل نسخة جديدة التطبيق نفسه يقولك ويحمّلها ويثبّتها.
+            منارة v0.2.0 — تصميم جديد: خط تجوال العربي، كارت الصلاة القادمة بتدرج وزخرفة خفيفة، قائمة صلوات أنضف وترتيب أوضح.
 
-            - manara-v0.1.2-release.apk: النسخة الموصى بيها للتجربة (موقّعة بمفتاح التطوير التلقائي).
-            - manara-v0.1.2-debug.apk: نسخة التطوير.
+            - manara-v0.2.0-release.apk: النسخة الموصى بيها (موقّعة بمفتاح التطوير التلقائي).
+            - manara-v0.2.0-debug.apk: نسخة التطوير.
           files: |
-            dist/manara-v0.1.2-debug.apk
-            dist/manara-v0.1.2-release.apk
+            dist/manara-v0.2.0-debug.apk
+            dist/manara-v0.2.0-release.apk
           fail_on_unmatched_files: true

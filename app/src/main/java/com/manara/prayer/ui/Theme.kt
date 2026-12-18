@@ -2,15 +2,47 @@ package com.manara.prayer.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import com.manara.prayer.R
 
 val ManaraHeroTop = Color(0xFF125C47)
 val ManaraHeroBottom = Color(0xFF04261D)
 val ManaraHeroOn = Color(0xFFF2FFF9)
 val ManaraGold = Color(0xFFE9C46A)
+
+val ManaraFont = FontFamily(
+    Font(R.font.tajawal_regular, FontWeight.Normal),
+    Font(R.font.tajawal_medium, FontWeight.Medium),
+    Font(R.font.tajawal_bold, FontWeight.Bold)
+)
+
+private fun manaraTypography(): Typography {
+    val base = Typography()
+    return base.copy(
+        displayLarge = base.displayLarge.copy(fontFamily = ManaraFont),
+        displayMedium = base.displayMedium.copy(fontFamily = ManaraFont),
+        displaySmall = base.displaySmall.copy(fontFamily = ManaraFont),
+        headlineLarge = base.headlineLarge.copy(fontFamily = ManaraFont),
+        headlineMedium = base.headlineMedium.copy(fontFamily = ManaraFont),
+        headlineSmall = base.headlineSmall.copy(fontFamily = ManaraFont),
+        titleLarge = base.titleLarge.copy(fontFamily = ManaraFont),
+        titleMedium = base.titleMedium.copy(fontFamily = ManaraFont),
+        titleSmall = base.titleSmall.copy(fontFamily = ManaraFont),
+        bodyLarge = base.bodyLarge.copy(fontFamily = ManaraFont),
+        bodyMedium = base.bodyMedium.copy(fontFamily = ManaraFont),
+        bodySmall = base.bodySmall.copy(fontFamily = ManaraFont),
+        labelLarge = base.labelLarge.copy(fontFamily = ManaraFont),
+        labelMedium = base.labelMedium.copy(fontFamily = ManaraFont),
+        labelSmall = base.labelSmall.copy(fontFamily = ManaraFont)
+    )
+}
 
 private val LightColors = lightColorScheme(
     primary = Color(0xFF0E5A46),
@@ -73,5 +105,9 @@ fun ManaraTheme(darkMode: String, content: @Composable () -> Unit) {
         "light" -> false
         else -> isSystemInDarkTheme()
     }
-    MaterialTheme(colorScheme = if (dark) DarkColors else LightColors, content = content)
+    MaterialTheme(
+        colorScheme = if (dark) DarkColors else LightColors,
+        typography = manaraTypography(),
+        content = content
+    )
 }
