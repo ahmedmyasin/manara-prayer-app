@@ -12,15 +12,30 @@ android {
         applicationId = "com.manara.prayer"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.2.0"
+        versionCode = 5
+        versionName = "0.2.1"
+    }
+
+    signingConfigs {
+        create("release") {
+            val ksPath = System.getenv("MANARA_KEYSTORE_PATH")
+            if (ksPath != null) {
+                storeFile = file(ksPath)
+                storePassword = System.getenv("MANARA_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("MANARA_KEY_ALIAS")
+                keyPassword = System.getenv("MANARA_KEYSTORE_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Signed with the auto-generated debug keystore so the APK installs directly on a phone.
-            signingConfig = signingConfigs.getByName("debug")
+            // Same signing key across builds so updates install over the old version.
+            signingConfig = if (System.getenv("MANARA_KEYSTORE_PATH") != null)
+                signingConfigs.getByName("release")
+            else
+                signingConfigs.getByName("debug")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
