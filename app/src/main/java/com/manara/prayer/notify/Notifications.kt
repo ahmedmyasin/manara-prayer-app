@@ -9,10 +9,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.AudioAttributes
-import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
-import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.manara.prayer.MainActivity
@@ -26,23 +24,19 @@ object Notifications {
     const val CHANNEL_PRE = "manara_pre_reminder"
     private const val TEST_NOTIFICATION_ID = 9999
 
+    private const val CHANNEL_VERSION = "v2"
+
     fun channelId(key: String, withSound: Boolean): String =
-        "manara_adhan_" + key + "_" + (if (withSound) "s" else "q")
+        "manara_adhan_" + key + "_" + (if (withSound) "s" else "q") + "_" + CHANNEL_VERSION
 
     fun adhanNotificationId(key: String, isPre: Boolean): Int {
         val idx = PrayerCalc.PRAYERS.indexOfFirst { it.prefKey == key }.coerceAtLeast(0)
         return if (isPre) 4000 + idx else 3000 + idx
     }
 
-    /** Device alarm sound, falling back to the notification sound. */
-    fun soundUri(): Uri {
-        return try {
-            RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-                ?: Settings.System.DEFAULT_NOTIFICATION_URI
-        } catch (e: Exception) {
-            Settings.System.DEFAULT_NOTIFICATION_URI
-        }
+    /** Real adhan recording bundled in res/raw/adhan.mp3 (not the phone's music ringtone). */
+    fun soundUri(context: Context): Uri {
+        return Uri.parse("android.resource://" + context.packageName + "/" + R.raw.adhan)
     }
 
     fun hasNotifPermission(context: Context): Boolean {
@@ -73,7 +67,7 @@ object Notifications {
             loud.description = context.getString(R.string.channel_adhan_desc, name)
             loud.enableVibration(true)
             loud.vibrationPattern = longArrayOf(0, 700, 400, 700, 400, 900)
-            loud.setSound(soundUri(), alarmAttrs)
+            loud.setSound(soundUri(context), alarmAttrs)
             loud.lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             nm.createNotificationChannel(loud)
 

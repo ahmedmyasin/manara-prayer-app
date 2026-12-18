@@ -7,6 +7,11 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
+val ManaraHeroTop = Color(0xFF125C47)
+val ManaraHeroBottom = Color(0xFF04261D)
+val ManaraHeroOn = Color(0xFFF2FFF9)
+val ManaraGold = Color(0xFFE9C46A)
+
 private val LightColors = lightColorScheme(
     primary = Color(0xFF0E5A46),
     onPrimary = Color(0xFFFFFFFF),
@@ -20,9 +25,17 @@ private val LightColors = lightColorScheme(
     onBackground = Color(0xFF1B1C1A),
     surface = Color(0xFFFFFDF7),
     onSurface = Color(0xFF1B1C1A),
-    surfaceVariant = Color(0xFFE7E5DC),
-    onSurfaceVariant = Color(0xFF494942),
-    outline = Color(0xFF7A7A70),
+    surfaceVariant = Color(0xFFE1E8DF),
+    onSurfaceVariant = Color(0xFF44514A),
+    surfaceDim = Color(0xFFDCE5DA),
+    surfaceBright = Color(0xFFFFFBF5),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFF7F8F2),
+    surfaceContainer = Color(0xFFF1F4ED),
+    surfaceContainerHigh = Color(0xFFEBF0E8),
+    surfaceContainerHighest = Color(0xFFE5EBE3),
+    outline = Color(0xFF717B72),
+    outlineVariant = Color(0xFFC5CFC4),
     error = Color(0xFFB3261E)
 )
 
@@ -31,17 +44,25 @@ private val DarkColors = darkColorScheme(
     onPrimary = Color(0xFF00382A),
     primaryContainer = Color(0xFF135240),
     onPrimaryContainer = Color(0xFFB2F1D6),
-    secondary = Color(0xFFE2C46B),
+    secondary = Color(0xFFE7C06A),
     onSecondary = Color(0xFF3B2F00),
     secondaryContainer = Color(0xFF554400),
     onSecondaryContainer = Color(0xFFFFE08B),
-    background = Color(0xFF111512),
-    onBackground = Color(0xFFE3E3DC),
-    surface = Color(0xFF171C18),
-    onSurface = Color(0xFFE3E3DC),
-    surfaceVariant = Color(0xFF3F4943),
-    onSurfaceVariant = Color(0xFFC0C9C2),
-    outline = Color(0xFF8A938C),
+    background = Color(0xFF0B1411),
+    onBackground = Color(0xFFE3E7E1),
+    surface = Color(0xFF0E1915),
+    onSurface = Color(0xFFE3E7E1),
+    surfaceVariant = Color(0xFF24382F),
+    onSurfaceVariant = Color(0xFFB9CCC1),
+    surfaceDim = Color(0xFF0B1411),
+    surfaceBright = Color(0xFF1E2F28),
+    surfaceContainerLowest = Color(0xFF081010),
+    surfaceContainerLow = Color(0xFF101C17),
+    surfaceContainer = Color(0xFF14221C),
+    surfaceContainerHigh = Color(0xFF1A2A23),
+    surfaceContainerHighest = Color(0xFF21352D),
+    outline = Color(0xFF83968B),
+    outlineVariant = Color(0xFF2C4439),
     error = Color(0xFFF2B8B5)
 )
 
